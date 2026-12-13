@@ -1,15 +1,51 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
 [project]
-name = "mem"
-version = "0.1.0"
+name = "memory-library"
+dynamic = ["version"]
+description = "Long-term, cross-session, user-scoped chatbot memory built with DSPy and Qdrant (a Mem0-style implementation)."
 readme = "README.md"
 requires-python = ">=3.10"
+authors = [{ name = "Hameed Asmath" }]
+keywords = ["llm", "memory", "chatbot", "dspy", "qdrant", "mem0", "rag"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
-    "aioconsole>=0.8.2",
     "dspy>=3.0.3",
-    "mem0ai>=0.1.118",
     "openai>=1.109.1",
+    "pydantic>=2",
     "qdrant-client>=1.15.1",
+    "rich>=13",
 ]
 
-[tool.setuptools]
-packages = ["mem"]
+[project.optional-dependencies]
+# Only needed for the hosted-Mem0 baseline script (basic_mem0_chatbot.py)
+mem0 = ["mem0ai>=0.1.118"]
+
+[project.scripts]
+memory-library = "memory_library.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/HameedAsmath/memory-library"
+Repository = "https://github.com/HameedAsmath/memory-library"
+Issues = "https://github.com/HameedAsmath/memory-library/issues"
+
+[tool.hatch.version]
+path = "memory_library/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["memory_library", "README.md", "pyproject.toml"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["memory_library"]

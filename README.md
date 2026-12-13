@@ -2,7 +2,7 @@
 
 A chatbot with long-term, cross-session, user-scoped memory, built with **DSPy** and **Qdrant**. It implements the core ideas of [Mem0](https://arxiv.org/abs/2504.19413) (memory extraction, retrieval, and add/update/delete reconciliation) without the hosted Mem0 service.
 
-![Memory-Enabled Chatbot Demo](assets/demo.png)
+![Memory-Enabled Chatbot Demo](https://raw.githubusercontent.com/HameedAsmath/memory-library/main/assets/demo.png)
 
 ## Features
 
@@ -45,68 +45,64 @@ After a turn that contains new user information, a ReAct agent compares the conv
 - A running Qdrant instance (local Docker or Qdrant Cloud)
 - An OpenAI API key
 
-### Installation
+### Install from PyPI
 
-1. **Clone the repository**
+```bash
+pip install memory-library
+# or: uv add memory-library
+```
 
-   ```bash
-   git clone https://github.com/<your-username>/mem0-dspy
-   cd mem0-dspy
-   ```
+Then:
 
-2. **Install dependencies**
+```bash
+# 1. Start Qdrant (see the Qdrant quickstart for other options)
+docker run -p 6333:6333 -p 6334:6334 qdrant/qdrant
 
-   ```bash
-   uv sync
-   ```
+# 2. Configure
+export OPENAI_API_KEY=your_key_here
+# Optional (defaults shown):
+export QDRANT_URL=http://localhost:6333
+# export QDRANT_API_KEY=...            # for Qdrant Cloud
+# export MEMORY_COLLECTION_NAME=memories
 
-3. **Start Qdrant**
+# 3. Create the collection, then chat
+memory-library init-db
+memory-library chat        # default user_id 1
+memory-library chat 42     # memories are scoped per integer user_id
+```
 
-   ```bash
-   docker run -p 6333:6333 -p 6334:6334 \
-     -v "$(pwd)/qdrant_storage:/qdrant/storage:z" qdrant/qdrant
-   ```
+You can also use it as a library:
 
-   See the [Qdrant quickstart](https://qdrant.tech/documentation/quickstart/) for other options.
+```python
+from memory_library.vectordb import search_memories
+from memory_library.update_memory import update_memories
+from memory_library.response_generator import run_chat
+```
 
-4. **Set environment variables**
+### Install from source (development)
 
-   ```bash
-   export OPENAI_API_KEY=your_key_here
-   # Only needed for basic_mem0_chatbot.py
-   export MEM0_API_KEY=your_key_here
-   ```
+```bash
+git clone https://github.com/HameedAsmath/memory-library
+cd memory-library
+uv sync
+uv run memory-library init-db
+uv run memory-library chat 42
 
-   You can also use `direnv` (`.envrc`) or a `.env` file with `python-dotenv`.
+# Baseline using the hosted Mem0 client (needs MEM0_API_KEY)
+uv sync --extra mem0
+uv run python basic_mem0_chatbot.py
+```
 
-5. **Create the Qdrant collection**
-
-   ```bash
-   uv run python -m mem.vectordb
-   ```
-
-6. **Run the chatbot**
-
-   ```bash
-   # Default user_id (1)
-   uv run main.py
-
-   # Specific user_id (must be an integer; all memories are user-scoped)
-   uv run main.py 42
-
-   # Baseline using the hosted Mem0 client
-   uv run python basic_mem0_chatbot.py
-   ```
-
-> The LLM is currently set to `gpt-5-mini` in `mem/response_generator.py` and `mem/update_memory.py`.
+> The LLM is currently set to `gpt-5-mini` in `memory_library/response_generator.py` and `memory_library/update_memory.py`.
 
 ## Project Structure
 
 ```
 .
-├── main.py                    # Entry point for the custom memory chatbot
+├── main.py                    # Thin wrapper around `memory-library chat`
 ├── basic_mem0_chatbot.py      # Baseline using the hosted Mem0 client
-└── mem/
+└── memory_library/
+    ├── cli.py                 # `memory-library` command (chat / init-db)
     ├── response_generator.py  # Chat loop + ReAct agent with memory search tool
     ├── update_memory.py       # ReAct agent for add/update/delete of memories
     ├── vectordb.py            # Qdrant collection, insert, search, delete

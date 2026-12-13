@@ -1,8 +1,8 @@
 import dspy
 from pydantic import BaseModel
 from datetime import datetime
-from mem.generate_embeddings import generate_embeddings
-from mem.vectordb import (
+from memory_library.generate_embeddings import generate_embeddings
+from memory_library.vectordb import (
     EmbeddedMemory,
     RetrievedMemory,
     delete_records,
@@ -67,7 +67,7 @@ async def update_memories_agent(
                     user_id=user_id,
                     memory_text=memory_text,
                     categories=categories,
-                    date=datetime.now().strftime("%Y-%m-%d %H:%m"),
+                    date=datetime.now().strftime("%Y-%m-%d %H:%M"),
                     embedding=embeddings[0],
                 )
             ]
@@ -105,7 +105,7 @@ async def update_memories_agent(
                     user_id=user_id,
                     memory_text=updated_memory_text,
                     categories=categories,
-                    date=datetime.now().strftime("%Y-%m-%d %H:%m"),
+                    date=datetime.now().strftime("%Y-%m-%d %H:%M"),
                     embedding=embeddings[0],
                 )
             ]
@@ -126,7 +126,7 @@ async def update_memories_agent(
         for memory_id in memory_ids:
             print(existing_memories[memory_id].memory_text)
 
-        await delete_records(memory_ids)
+        await delete_records([get_point_id_from_memory_id(i) for i in memory_ids])
         return f"Memory {memory_ids} deleted"
 
     memory_updater = dspy.ReAct(
