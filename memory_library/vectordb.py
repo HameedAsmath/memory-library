@@ -1,15 +1,20 @@
-from datetime import datetime
+import asyncio
+import os
 from typing import Optional
 from uuid import uuid4
+
 from pydantic import BaseModel
 from qdrant_client import AsyncQdrantClient
-from qdrant_client.grpc import Points, ScoredPoint
 from qdrant_client.models import Distance, Filter, VectorParams, models
-import asyncio
-import numpy as np
 
-client = AsyncQdrantClient(url="http://localhost:6333")
-COLLECTION_NAME = "memories"
+from memory_library.generate_embeddings import EMBEDDING_DIMENSIONS
+
+# Configure via environment variables (defaults to a local Qdrant instance).
+client = AsyncQdrantClient(
+    url=os.environ.get("QDRANT_URL", "http://localhost:6333"),
+    api_key=os.environ.get("QDRANT_API_KEY"),
+)
+COLLECTION_NAME = os.environ.get("MEMORY_COLLECTION_NAME", "memories")
 
 
 class EmbeddedMemory(BaseModel):
@@ -33,7 +38,7 @@ async def create_memory_collection():
     if not (await client.collection_exists(COLLECTION_NAME)):
         await client.create_collection(
             collection_name=COLLECTION_NAME,
-            vectors_config=VectorParams(size=64, distance=Distance.DOT),
+            vectors_config=VectorParams(size=EMBEDDING_DIMENSIONS,distance=Distance.DOT),
         )
 
         await client.create_payload_index(

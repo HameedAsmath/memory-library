@@ -8,9 +8,9 @@ import warnings
 
 warnings.filterwarnings("ignore")
 
-from mem.generate_embeddings import generate_embeddings
-from mem.update_memory import update_memories
-from mem.vectordb import get_all_categories, search_memories, stringify_retrieved_point
+from memory_library.generate_embeddings import generate_embeddings
+from memory_library.update_memory import update_memories
+from memory_library.vectordb import get_all_categories, search_memories, stringify_retrieved_point
 
 console = Console(log_path=False)
 dspy.configure_cache(
